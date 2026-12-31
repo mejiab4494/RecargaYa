@@ -2,6 +2,17 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 480px;
+    min-width: 0;
+    margin-inline: auto;
+}
+
+/* Let every child shrink instead of forcing the section wider */
+.payment-section > * {
+    min-width: 0;
+    max-width: 100%;
 }
 
 .payment-divider {
@@ -12,6 +23,8 @@
 }
 
 .pay-btn {
+    box-sizing: border-box;
+    width: 100%;
     padding: 0.75rem 1rem;
     background: #2563eb;
     color: #fff;
@@ -30,4 +43,11 @@
 .pay-btn:disabled {
     background: #93c5fd;
     cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .payment-section {
+        max-width: 50%;
+        margin-left: 0;
+    }
 }

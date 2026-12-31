@@ -56,3 +56,59 @@ nav ul li a::after {
 nav ul li a:hover::after {
   width: 100%;
 }
+
+/* hidden on desktop */
+.menuToggle {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #333;
+  padding: 0.25rem 0.5rem;
+}
+
+@media (max-width: 768px) {
+  header {
+    padding: 0.75rem 1rem;
+  }
+
+  .menuToggle {
+    display: block;
+  }
+
+  nav {
+    display: none;                 /* collapsed by default */
+    position: absolute;
+    top: 100%;                     /* right under the sticky header */
+    left: 0;
+    right: 0;
+    background-color: #ffffff;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  nav.navOpen {
+    display: block;
+  }
+
+  nav ul {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  nav ul li a {
+    display: block;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  /* the underline animation doesn't suit a stacked menu */
+  nav ul li a::after {
+    display: none;
+  }
+
+  nav ul li a:hover {
+    background-color: #f1f5f9;
+  }
+}

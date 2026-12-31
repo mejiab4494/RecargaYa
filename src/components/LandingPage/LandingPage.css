@@ -18,7 +18,8 @@
   justify-content: center;
   align-items: center;
   gap: 2rem;
-  width: 1700px;           /* prevents content from overflowing */
+  width: 100%;
+  max-width: 1700px;   /* was width: 1700px */
 }
 
 .landingIllustration {
@@ -186,15 +187,21 @@
 /* ---------- Tablet and below: stack the layout ---------- */
 @media (max-width: 900px) {
   .landing {
+    margin: 0;
+    padding: 2rem 1.5rem;
+    align-items: flex-start;   /* content starts at the top instead of floating mid-screen */
+  }
+
+  .landingContent {
     flex-direction: column;
     gap: 2rem;
-    margin: 2rem auto;
   }
 
   .landingCard {
-    flex: none;          
+    flex: none;
     width: 100%;
-    max-width: 500px;    /* keeps it from looking stretched on tablets */
+    max-width: 500px;
+    margin-left: 0;            /* remove the desktop offset */
   }
 
   .landingIllustration {
@@ -210,13 +217,16 @@
 /* ---------- Phones ---------- */
 @media (max-width: 480px) {
   .landing {
-    margin: 1rem auto;
-    padding: 0 1rem;
+    min-height: 100dvh;        /* accounts for mobile browser toolbars */
+    padding: 1.25rem 1rem 2rem;
+  }
+
+  .landingContent {
     gap: 1.5rem;
   }
 
   .landingCard {
-    padding: 1.5rem;
+    padding: 1.5rem 1.25rem;
     border-radius: 12px;
   }
 
@@ -233,11 +243,15 @@
     margin-top: 2rem;
   }
 
+  .features li::before {
+    margin-right: 0.5rem;      /* space between the check and the text */
+  }
+
   .country-dropdown {
-    max-height: 180px;   /* leaves room when the keyboard is open */
+    max-height: 180px;         /* leaves room when the keyboard is open */
   }
 
   .landingIllustration img {
-    max-width: 280px;
+    display: none;
   }
 }

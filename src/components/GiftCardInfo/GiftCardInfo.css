@@ -25,36 +25,53 @@
     line-height: 1.3;
 }
 
-/* Amount picker */
-.amount-options {
+.field-group h3 {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+/* Store + amount pickers */
+.store-list {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
     gap: 0.5rem;
 }
 
+.amount-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 0.5rem;
+}
+
+.store-list button,
 .amount-options button {
-    padding: 0.75rem 0;
+    padding: 0.75rem 0.5rem;
     background: #fff;
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 10px;
     font: inherit;
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
     transition: border-color 0.15s ease, background 0.15s ease,
         box-shadow 0.15s ease, transform 0.1s ease;
 }
 
+.store-list button:hover,
 .amount-options button:hover {
     border-color: var(--blue);
     background: #f8fafc;
 }
 
+.store-list button:active,
 .amount-options button:active {
     transform: scale(0.97);
 }
 
+.store-list button.selected,
 .amount-options button.selected {
     border-color: var(--blue);
     background: var(--blue-soft);
@@ -62,6 +79,7 @@
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
+.store-list button:focus-visible,
 .amount-options button:focus-visible {
     outline: 2px solid var(--blue);
     outline-offset: 2px;
@@ -105,7 +123,7 @@
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
-/* Hint text ("Completa los datos...") and success message */
+/* Hint / loading / success text */
 .gift-card-info > p {
     margin: 0;
     font-size: 0.9rem;
@@ -123,14 +141,36 @@
     text-align: left;
 }
 
-/* Phones */
 @media (max-width: 480px) {
     .gift-card-info {
         margin: 1rem;
         padding: 1.25rem;
     }
 
-    .amount-options {
+    .store-list {
         grid-template-columns: repeat(2, 1fr);
     }
+}
+
+.price-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.9rem 1rem;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 0.95rem;
+}
+
+.price-summary > div {
+    display: flex;
+    justify-content: space-between;
+}
+
+.price-summary .total {
+    margin-top: 0.25rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #e5e7eb;
+    font-weight: 700;
 }

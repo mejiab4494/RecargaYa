@@ -6,6 +6,7 @@ import Recargas from './components/Recargas/Recargas.jsx'
 import CountryInfo from './components/CountryInfo/CountryInfo.jsx'
 import TarjetaDeRegalo from './components/TarjetaDeRegalo/TarjetaDeRegalo.jsx'
 import GiftCardInfo from './components/GiftCardInfo/GiftCardInfo.jsx'
+import ServiciosPublicos from './components/ServiciosPublicos/ServiciosPublicos.jsx'
 import './App.css'
 
 function App() {
@@ -20,6 +21,8 @@ function App() {
           <Route path="/tarjetaDeRegalo" element={<TarjetaDeRegalo />} />
           <Route path="/tarjetaDeRegalo/:code" element={<GiftCardInfo />} />
           <Route path="/recargas/:code" element={<CountryInfo />} />
+          <Route path="/serviciosPublicos" element={<ServiciosPublicos />} />
+          <Route path="/serviciosPublicos/:code" element={<ServiciosPublicos />} />
         </Routes>
       </div>
       <Footer />

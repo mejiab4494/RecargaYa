@@ -17,6 +17,20 @@ const countries = require("i18n-iso-countries");
 // Switch to DT One's production host when you go live
 const DTONE_BASE_URL = "https://preprod-dvs-api.dtone.com/v1";
 
+const SERVICE_FEE_FLAT = 0.99;    // dollars
+const SERVICE_FEE_PERCENT = 0.02; // 2% of the retail price
+
+/**
+ * Service fee in cents for a retail price in dollars.
+ * @param {number} retailAmount The DT One retail price in dollars.
+ * @return {number} The fee in cents.
+ */
+function serviceFeeCents(retailAmount) {
+  return Math.round(
+      (SERVICE_FEE_FLAT + retailAmount * SERVICE_FEE_PERCENT) * 100,
+  );
+}
+
 exports.lookupProducts = onRequest(
     {secrets: [dtoneKey, dtoneSecret], cors: true},
     async (req, res) => {
@@ -110,15 +124,18 @@ async function getProduct(productId) {
 
 /**
  * Builds the DT One credit party for an order.
- * If the gift card product wants an email (or another field), this is the
- * only place to change. Check required_credit_party_identifier_fields on
- * the product.
+ * Gift card recipients can enter an email or a phone number. If a product
+ * needs a different field, check required_credit_party_identifier_fields
+ * on the product and change it here.
  * @param {Object} m The PaymentIntent metadata.
  * @return {Object} The credit_party_identifier object.
  */
 function buildCreditParty(m) {
   if (m.type === "giftCard") {
-    return {mobile_number: m.recipientContact};
+    const contact = (m.recipientContact || "").trim();
+    return contact.includes("@") ?
+      {email: contact} :
+      {mobile_number: contact};
   }
   return {mobile_number: m.phoneNumber};
 }
@@ -194,10 +211,17 @@ exports.createPaymentIntent = onRequest(
         if (!retail || retail.unit !== "USD") {
           return res.status(400).json({error: "Product not available"});
         }
+        // Ranged products have no single price, so they can't be sold here
+        if (isGift && !/^FIXED_VALUE/.test(product.type || "")) {
+          return res.status(400).json({error: "Product not supported"});
+        }
+
+        const retailCents = Math.round(retail.amount * 100);
+        const feeCents = serviceFeeCents(retail.amount);
 
         const stripe = new Stripe(stripeSecret.value());
         const intent = await stripe.paymentIntents.create({
-          amount: Math.round(retail.amount * 100),
+          amount: retailCents + feeCents,
           currency: "usd",
           automatic_payment_methods: {enabled: true},
           receipt_email: senderEmail,
@@ -212,6 +236,7 @@ exports.createPaymentIntent = onRequest(
             message: (message || "").slice(0, 450),
             senderName: senderName || "",
             senderEmail,
+            serviceFeeCents: String(feeCents),
           },
         });
 
@@ -273,43 +298,5 @@ exports.stripeWebhook = onRequest(
       }
 
       return res.sendStatus(200);
-    },
-);
-
-exports.lookupProducts = onRequest(
-    {secrets: [dtoneKey, dtoneSecret], cors: true},
-    async (req, res) => {
-      const {countryIso} = req.query;
-
-      if (!countryIso) {
-        return res.status(400).json({error: "countryIso is required"});
-      }
-
-      const alpha3Code = ISO_ALPHA2_TO_ALPHA3[countryIso] || countryIso;
-
-      try {
-        const productsRes = await fetch(
-            `${DTONE_BASE_URL}/products?country_iso_code=${alpha3Code}`,
-            {headers: {Authorization: getDtoneAuthHeader()}},
-        );
-
-        const rawText = await productsRes.text();
-        logger.info("DT One products response", {status: productsRes.status});
-
-        const data = rawText ? JSON.parse(rawText) : null;
-
-        // Never send wholesale cost, rates or source amounts to the browser
-        const safe = Array.isArray(data) ?
-          data.map(({prices, rates, source, ...rest}) => ({
-            ...rest,
-            prices: {retail: prices && prices.retail},
-          })) :
-          data;
-
-        return res.json(safe);
-      } catch (err) {
-        logger.error("Product lookup error:", err);
-        return res.status(500).json({error: "Server error"});
-      }
     },
 );
